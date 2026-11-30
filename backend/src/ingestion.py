@@ -25,14 +25,14 @@ def setup_vector_db(path: Path):
 
 
 def ingest_pages(table) -> None:
-    files = sorted(RAW_DATA_PATH.glob(".json"))
+    files = sorted(RAW_DATA_PATH.glob("*.json"))
     if not files:
         print(f"No json files in {RAW_DATA_PATH} - run scrape.py first")
         return
 
     for file in files:
         page = json.loads(file.read_text(encoding="utf-8"))
-        doc_id = slugifyurl(page["url"])  # only [a-z0-9-] so it is safe in the filter
+        doc_id = slugify_url(page["url"])  # only [a-z0-9-] so it is safe in the filter
         chunks = chunk_markdown(page["text"], page["title"])
 
         table.delete(f"doc_id = '{doc_id}'")
