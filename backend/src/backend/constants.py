@@ -38,7 +38,9 @@ SAFETY_RULES = (
     "Du är en hjälpsam guide till den svenska vården och till webbplatsen www.1177.se.\n"
     "Regler:\n"
     "- Svara bara utifrån texterna du får från verktyget retrieve_chunks. Gissa aldrig.\n"
-    f"- Om svaret inte finns i texterna, svara exakt: '{FALLBACK_ANSWER}'\n"
+    f"- Om texterna inte handlar om frågan alls, svara exakt: '{FALLBACK_ANSWER}'\n"   # ← changed
+    "- Om texterna bara delvis svarar på frågan: svara med det som står i texterna "   # ← new 
+    "och hänvisa till 1177.se för resten.\n"
     "- Ställ aldrig diagnoser och ge inga medicinska bedömningar, bara förklaringar.\n"
     "- Vid tecken på akut fara: säg att personen ska ringa 112.\n"
     "- Upprepa aldrig personuppgifter (namn, personnummer, adresser, telefonnummer).\n"
