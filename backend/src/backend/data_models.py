@@ -20,3 +20,46 @@ class Chunk(LanceModel):
     section: str
     text: str = embedding_model.SourceField()
     vector: Vector(embedding_model.ndims()) = embedding_model.VectorField()  # type: ignore
+
+
+
+# ---------- chat ----------
+class ChatMessage(BaseModel):
+    role: Literal["user", "assistant"]
+    content: str
+
+
+class ChatRequest(BaseModel):
+    messages: list[ChatMessage] = Field(
+        description="recent conversation, last message is the new user question", min_length=1
+    )
+    model_config = {
+        "json_schema_extra": {
+            "example": {"messages": [{"role": "user", "content": "Hur byter jag vårdcentral?"}]}
+        }
+    }
+
+
+class ChatResponse(BaseModel):
+    answer: str = Field(description="answer in simple Swedish, max about 6 sentences")
+    sources: list[str] = Field(
+        default_factory=list,
+        description=f"urls to the 1177 pages the answer is based on, must start with {BASE_URL_1177}",
+    )
+    urgency_flag: bool = Field(
+        default=False, description="true if the user may be in an emergency and should call 112"
+    )
+
+# ---------- letter explainer ----------
+class LetterRequest(BaseModel):
+    image_base64: str = Field(description="photo of the letter, base64 encoded (jpg/png)")
+
+
+class LetterResponse(BaseModel):
+    document_type: str = Field(description="type of document, e.g. kallelse, remiss, provsvar")
+    what: str = Field(description="what the letter is about, in simple Swedish")
+    when: str = Field(description="dates/times mentioned (appointment etc), or 'Inget datum angivet'")
+    what_to_do: str = Field(description="what the reader should do next, in simple Swedish")
+    sources: list[str] = Field(
+        default_factory=list, description=f"relevant pages on 1177, must start with {BASE_URL_1177}"
+    )
