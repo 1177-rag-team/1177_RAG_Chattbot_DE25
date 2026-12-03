@@ -1,0 +1,14 @@
+[theme]
+base = "light"
+backgroundColor = "#CFE9D7"           # clear mint green: visible, not heavy
+secondaryBackgroundColor = "#FFFFFF"  # white chat boxes + input: content pops out
+primaryColor = "#1B7A46"              # strong green: buttons, focus
+textColor = "#0F2A1B"                 # very dark green: easy to read
+borderColor = "#A9D3B6"
+linkColor = "#11613A"                 # dark green links
+baseRadius = "large"
+
+[theme.sidebar]
+backgroundColor = "#E6F4EA"           # lighter mint than the main area: soft contrast
+secondaryBackgroundColor = "#FFFFFF"  # buttons like "Ny konversation" stay white
+borderColor = "#A9D3B6"
