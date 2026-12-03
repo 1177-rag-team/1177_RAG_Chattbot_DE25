@@ -63,3 +63,22 @@ class LetterResponse(BaseModel):
     sources: list[str] = Field(
         default_factory=list, description=f"relevant pages on 1177, must start with {BASE_URL_1177}"
     )
+
+
+
+# ---------- speech ----------
+class AudioRequest(BaseModel):
+    audio_base64: str = Field(description="16 kHz mono wav, base64 encoded")
+
+
+class Transcript(BaseModel):
+    text: str = Field(description="transcribed text with personal data removed")
+
+
+class SpeechRequest(BaseModel):
+    text: str = Field(min_length=1, max_length=3000)
+
+
+class SpeechResponse(BaseModel):
+    audio_base64: str = Field(description="mp3 audio, base64 encoded")
+
