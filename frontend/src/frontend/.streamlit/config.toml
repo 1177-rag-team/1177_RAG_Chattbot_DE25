@@ -1,0 +1,3 @@
+# Always use light mode because of color choice
+[theme]
+base = "light"

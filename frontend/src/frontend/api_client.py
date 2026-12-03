@@ -19,12 +19,23 @@ def post(path: str, payload: dict) -> dict:
     except httpx.HTTPError:
         raise BackendError("Kunde inte nå servern. Försök igen om en stund.")
     if response.is_error:
-        raise BackendError(response.text)
+        try:
+            detail = response.json().get("detail", response.text)
+        except ValueError:
+            detail = response.text
+        raise BackendError(str(detail))
     return response.json()
-
 
 def ask_chat(messages: list[dict]) -> dict:
     return post("/chat", {"messages": messages})
 
 def explain_letter(image: bytes) -> dict:
     return post("/letter/explain", {"image_base64": to_base64(image)})
+
+
+def transcribe(wav: bytes) -> str:
+    return post("/speech/transcribe", {"audio_base64": to_base64(wav)})["text"]
+
+
+def synthesize(text: str) -> bytes:
+    return base64.b64decode(post("/speech/synthesize", {"text": text})["audio_base64"])

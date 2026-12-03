@@ -1,96 +1,50 @@
+#runs the app
+
 import streamlit as st
 
-from frontend import api_client as api
-
-HISTORY_TURNS = 6
-
-
-def init_session_states():
-    if "messages" not in st.session_state:
-        st.session_state.messages = []
+from frontend.chat_logic import handle_submission, init_session_states
+from frontend.constants import APP_NAME, CAPTION, CHAT_HINT, LOGO_PATH, LOGO_WIDTH, SUGGESTIONS
+from frontend.theme.styles import apply_colors
+from frontend.ui.chat import display_chat_messages
+from frontend.ui.sidebar import sidebar
 
 
-def add_message(role: str, content: str, **extra):
-    st.session_state.messages.append({"role": role, "content": content, **extra})
-
-#It turns the structured LetterResponse into a readable chat message with the same four headings every time
-def letter_to_markdown(letter: dict) -> str:
-    return (
-        f"**Typ av brev:** {letter['document_type']}\n\n"
-        f"**Vad handlar det om?** {letter['what']}\n\n"
-        f"**När?** {letter['when']}\n\n"
-        f"**Vad ska jag göra?** {letter['what_to_do']}"
-    )
-
-
-def display_message(message: dict):
-    with st.chat_message(message["role"]):
-        st.markdown(message["content"])
-        for source in message.get("sources", []):
-            st.markdown(f":material/link: [{source}]({source})")
-
-
-def display_chat_messages():
-    for message in st.session_state.messages:
-        display_message(message)
-
-
-def recent_history() -> list[dict]:
-    return [
-        {"role": m["role"], "content": m["content"]}
-        for m in st.session_state.messages[-HISTORY_TURNS:]
-        if not m.get("error")
-    ]
-
-#The chat shows "Brev uppladdat" instead of the photo itself. The image is never saved in session_state, which keeps "no storage" promise
-def handle_letter(image: bytes):
-    add_message("user", ":material/mail: *Brev uppladdat för förklaring*")
-    letter = api.explain_letter(image)
-    add_message("assistant", letter_to_markdown(letter), sources=letter["sources"])
-
-
-def handle_question(question: str):
-    add_message("user", question)
-    try:
-        with st.spinner("Tänker..."):
-            answer = api.ask_chat(recent_history())
-        add_message("assistant", answer["answer"], sources=answer["sources"])
-    except api.BackendError as error:
-        add_message("assistant", f"Något gick fel: {error}", error=True)
-    st.rerun()
-
-def handle_submission(submission):
-    try:
-        with st.spinner("Tänker..."):
-            if isinstance(submission, str):  # suggestion pill
-                handle_question(submission)
-            elif submission.files:
-                handle_letter(submission.files[0].getvalue())
-            elif submission.text.strip():
-                handle_question(submission.text)
-    except api.BackendError as error:
-        add_message("assistant", f"Något gick fel: {error}", error=True)
-    st.rerun()
+def header():
+    logo_col, title_col = st.columns([1, 4], vertical_alignment="center")
+    with logo_col:
+        st.image(LOGO_PATH, width=LOGO_WIDTH)
+    with title_col:
+        st.title(APP_NAME)
+        st.caption(CAPTION)
 
 
 def layout():
-    st.title("1177-guiden")
-    st.caption("Hjälp att hitta rätt i vården och förstå brev från vården, baserat på www.1177.se")
+    apply_colors()
+    header()
+    sidebar()
     display_chat_messages()
 
-    
     submission = st.chat_input(
-        "Skriv din fråga eller ladda upp ett brev",
-        accept_file=True,                       
-        file_type=["jpg", "jpeg", "png"],       
+        CHAT_HINT,
+        accept_file=True,
+        file_type=["jpg", "jpeg", "png"],
+        accept_audio=True,
         submit_mode="disable",
         key="chat_input",
     )
-    
+
+    if not st.session_state.messages and not submission:
+        selected = st.pills(
+            "Exempel på frågor", list(SUGGESTIONS), label_visibility="collapsed", key="suggestions"
+        )
+        if selected:
+            submission = SUGGESTIONS[selected]
+
     if submission:
         handle_submission(submission)
 
 
 if __name__ == "__main__":
+    st.set_page_config(page_title=APP_NAME, page_icon=str(LOGO_PATH))
     init_session_states()
     layout()
