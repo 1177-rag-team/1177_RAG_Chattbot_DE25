@@ -1,5 +1,10 @@
 FROM python:3.13-slim
 
+# system dependency for pytesseract: the OCR binary + Swedish language data
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends tesseract-ocr tesseract-ocr-swe \
+ && rm -rf /var/lib/apt/lists/*
+
 WORKDIR /app
 RUN pip install --no-cache-dir uv
 

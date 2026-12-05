@@ -8,6 +8,8 @@ services:
       - "8000:8000"
     env_file:
       - .env
+    environment:
+      - TESSERACT_CMD=   # override the Windows path from .env; empty → use PATH
     image: backend:v1
 
   frontend:
