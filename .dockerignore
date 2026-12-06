@@ -1,0 +1,10 @@
+.venv
+.git
+.env
+**/__pycache__
+backend/src/data
+backend/src/explorations.ipynb
+backend/src/scrape.py
+backend/src/ingestion.py
+backend/src/scripts.py
+backend/src/tests
