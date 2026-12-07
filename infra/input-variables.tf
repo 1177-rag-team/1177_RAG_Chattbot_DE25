@@ -1,5 +1,3 @@
-# --- Decided to create a 2nd resource group not to risk the one used for Azure AI speech ---
-
 # --- The new one ---
 variable "resource_group_name" {
   default = "vardbotten"
@@ -11,16 +9,18 @@ variable "location" {
   default = "belgiumcentral"
 }
 
+# --- The Container Apps run in Norway East (where the existing environment was created) ---
+variable "apps_location" {
+  type    = string
+  default = "norwayeast"
+}
+
 variable "project_name" {
   default = "vardbotten"
 }
 
 variable "acr_name" {
   default = "acrvardbotten"
-}
-
-variable "image_tag" {
-  default = "latest"
 }
 
 # --- Secrets: values come from terraform.tfvars (gitignored), never written here ---
