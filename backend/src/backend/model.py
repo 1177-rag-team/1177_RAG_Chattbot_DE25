@@ -1,4 +1,4 @@
-# Same pattern as the course labs (ai_ops_code_along / RAGbit)
+
 import os
 
 from dotenv import load_dotenv
