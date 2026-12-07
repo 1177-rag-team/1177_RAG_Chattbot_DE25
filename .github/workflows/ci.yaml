@@ -28,11 +28,10 @@ jobs:
       run: uvx ruff@0.17.6 format --check .
 
 # --- 2. unit tests - redaction, emergency check, chunking (no API keys needed) ---
-unit-tests:
+  unit-tests:
     runs-on: ubuntu-latest
     needs: lint
     steps:
-      
       - uses: actions/checkout@v7
 
       
@@ -49,8 +48,8 @@ unit-tests:
         run: uv run pytest
 
 # --- 3. evals - the real chatbot + letter explainer on fake data, scored by an LLM judge
-evals:
-    # only for pull requests into main (or a manual run) - every eval run costs LLM calls
+  evals:
+      # only for pull requests into main (or a manual run) - every eval run costs LLM calls
     if: github.base_ref == 'main' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     needs: unit-tests
@@ -59,26 +58,26 @@ evals:
       COHERE_API_KEY: ${{ secrets.COHERE_API_KEY }}
       LOGFIRE_TOKEN: ${{ secrets.LOGFIRE_TOKEN }} # results also show up in Logfire
     steps:
-      
+        
       - uses: actions/checkout@v7
 
-      
+        
       - name: Install uv
         uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d
         with:
           python-version: "3.13"
 
-      
+        
       - run: uv sync --all-packages
 
-      # our evals call the backend functions directly, so no server has to be started
-      # (the script exits with code 1 when too few cases pass -> red check)
-      
+        # our evals call the backend functions directly, so no server has to be started
+        # (the script exits with code 1 when too few cases pass -> red check)
+        
       - name: Run evals
         run: uv run backend/evals/run_evals.py
 
 # --- 4. docker smoke test - build both images, start them and check that they answer ---
-docker-test:
+  docker-test:
     runs-on: ubuntu-latest
     needs: unit-tests
     steps:
