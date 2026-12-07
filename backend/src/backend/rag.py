@@ -16,18 +16,14 @@ from backend.data_models import ChatMessage, ChatRequest, ChatResponse
 from backend.model import nvidia_model
 from backend.privacy import redact, redact_fields
 from backend.prompts import get_prompt
-
+from backend.retrieval import only_1177_sources, retrieve_chunks, search_chunks
 from backend.safety import is_emergency
-
-from backend.retrieval import RagDeps, add_section_links, retrieve_chunks, search_chunks, only_1177_sources
-
 
 rag_agent = Agent(
     model=nvidia_model(),
     name="rag_agent",
     retries=2,
     output_type=ChatResponse,
-    deps_type=RagDeps,
     toolsets=[FunctionToolset([retrieve_chunks])],
 )
 
@@ -43,6 +39,8 @@ def emergency_response() -> ChatResponse:
 
 def fallback_response() -> ChatResponse:
     return ChatResponse(answer=FALLBACK_ANSWER, sources=[BASE_URL_1177])
+
+
 @rag_agent.output_validator
 def require_1177_source(output: ChatResponse) -> ChatResponse:
     if output.answer.strip().startswith(FALLBACK_ANSWER[:15]):  # "Det vet jag inte"
@@ -77,7 +75,6 @@ def is_out_of_scope(messages: list[ChatMessage]) -> bool:
 
 
 async def chat(request: ChatRequest) -> ChatResponse:
-    deps = RagDeps()
     messages = request.messages[-HISTORY_TURNS:]
     question = messages[-1].content
 
@@ -85,7 +82,8 @@ async def chat(request: ChatRequest) -> ChatResponse:
     if is_emergency(question):
         logfire.info("emergency keyword detected")
         return emergency_response()
-# --- nothing relevant in the knowledge base -> "vet inte", no LLM ---
+
+    # 2. nothing relevant in the knowledge base -> "vet inte", no LLM
     if is_out_of_scope(messages):
         logfire.info("out of scope, best hit above distance threshold")
         return fallback_response()
@@ -94,11 +92,8 @@ async def chat(request: ChatRequest) -> ChatResponse:
     prompt = get_prompt("rag")
     with logfire.span("rag chat", prompt_version=prompt.version):
         result = await rag_agent.run(
-            redact(question),
-            message_history=to_model_messages(messages[:-1]),
-            deps=deps,
+            redact(question), message_history=to_model_messages(messages[:-1])
         )
 
     # 4. output check before the answer is shown or read aloud
     return redact_fields(result.output, ["answer"])
- 

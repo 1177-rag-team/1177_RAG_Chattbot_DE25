@@ -1,4 +1,5 @@
-# --- Local OCR with Tesseract - the image is processed in memory and never stored ---
+
+"""Local OCR with Tesseract - the image is processed in memory and never stored."""
 
 import os
 from io import BytesIO
@@ -6,7 +7,7 @@ from io import BytesIO
 import pytesseract
 from PIL import Image, ImageOps
 
-# --- on Windows without docker: TESSERACT_CMD=C:\Program Files\Tesseract-OCR\tesseract.exe
+# on Windows without docker: TESSERACT_CMD=C:\Program Files\Tesseract-OCR\tesseract.exe
 if os.getenv("TESSERACT_CMD"):
     pytesseract.pytesseract.tesseract_cmd = os.environ["TESSERACT_CMD"]
 

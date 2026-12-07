@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # uv run streamlit run frontend/src/frontend/app.py
 
 """Streamlit frontend. The conversation only lives in st.session_state (this browser session),
@@ -168,11 +169,40 @@ def layout():
             "Hjälp att hitta rätt i vården och förstå brev från vården, baserat på www.1177.se"
         )
 
+=======
+#runs the app
+
+import streamlit as st
+
+from frontend.chat_logic import handle_submission, init_session_states
+from frontend.constants import APP_NAME, CAPTION, CHAT_HINT, LOGO_PATH, LOGO_WIDTH, SUGGESTIONS
+from frontend.theme.styles import apply_colors
+from frontend.ui.chat import display_chat_messages
+from frontend.ui.sidebar import sidebar
+
+
+def header():
+    logo_col, title_col = st.columns([1, 4], vertical_alignment="center")
+    with logo_col:
+        st.image(LOGO_PATH, width=LOGO_WIDTH)
+    with title_col:
+        st.title(APP_NAME)
+        st.caption(CAPTION)
+
+
+def layout():
+    apply_colors()
+    header()
+>>>>>>> origin/dev
     sidebar()
     display_chat_messages()
 
     submission = st.chat_input(
+<<<<<<< HEAD
         "Skriv din fråga, ladda upp ett brev eller prata in",
+=======
+        CHAT_HINT,
+>>>>>>> origin/dev
         accept_file=True,
         file_type=["jpg", "jpeg", "png"],
         accept_audio=True,
@@ -192,6 +222,12 @@ def layout():
 
 
 if __name__ == "__main__":
+<<<<<<< HEAD
     st.set_page_config(page_title="1177-guiden", page_icon=str(LOGO_PATH))
     init_session_states()
     layout()
+=======
+    st.set_page_config(page_title=APP_NAME, page_icon=str(LOGO_PATH))
+    init_session_states()
+    layout()
+>>>>>>> origin/dev

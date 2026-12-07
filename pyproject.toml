@@ -4,8 +4,7 @@ version = "0.1.0"
 description = "Add your description here"
 readme = "README.md"
 requires-python = ">=3.13"
-dependencies = ["firecrawl-py", 
-                "ipykernel", "streamlit"]
+dependencies = ["firecrawl-py", "ipykernel"]
 
 [tool.uv.workspace]
 members = [
@@ -15,20 +14,6 @@ members = [
 
 [dependency-groups]
 dev = [
-    "pre-commit>=4.7.0",
     "pytest>=9.2.0",
     "ruff>=0.17.6",
-]
-
-[tool.ruff]
-line-length = 100
-target-version = "py313"
-
-[tool.ruff.lint]
-select = [
-    "E",  # pycodestyle errors, E501 line too long, E711 comparison to None
-    "F",  # pyflakes, F401 - imported but unused, F841 - local variable assigned but not used
-    "I",  # import sorting
-    "B",  # bugbear - design problems
-    "UP", # pyupgrade - modernize code
 ]

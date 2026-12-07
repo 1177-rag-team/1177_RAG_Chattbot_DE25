@@ -1,6 +1,3 @@
-# uv run pytest backend/tests/test_privacy.py
-# uv run --directory backend pytest tests/test_privacy.py
-
 import pytest
 
 from backend.privacy import redact

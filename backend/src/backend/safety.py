@@ -1,5 +1,4 @@
-# --- Deterministic emergency check that runs BEFORE any LLM call ---
-# The idea is that in case of emergency, the LLM won't run and the "emergency message" will show up
+"""Deterministic emergency check that runs BEFORE any LLM call."""
 
 from backend.constants import EMERGENCY_KEYWORDS
 
