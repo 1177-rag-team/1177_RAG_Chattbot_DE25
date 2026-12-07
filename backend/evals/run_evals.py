@@ -17,6 +17,9 @@ from backend.rag import chat
 from backend.prompts import get_prompt
 #from pathlib import Path
 
+MIN_PASS_RATE = 0.75
+
+
 # --- If not enough token, or any, still runs without sending to Logfire ---
 logfire.configure(service_name="evals", send_to_logfire="if-token-present")
 logfire.instrument_pydantic_ai()  
