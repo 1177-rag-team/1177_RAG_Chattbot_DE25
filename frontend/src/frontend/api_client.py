@@ -1,6 +1,7 @@
-import os
-import httpx
 import base64
+import os
+
+import httpx
 
 API_URL = os.getenv("API_URL", default="http://127.0.0.1:8000")
 TIMEOUT = 120

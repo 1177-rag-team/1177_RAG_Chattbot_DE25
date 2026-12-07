@@ -28,5 +28,5 @@ def chunk_markdown(markdown: str, title: str) -> list[dict]:
 def slugify_url(url: str) -> str:
     """https://www.1177.se/sa-fungerar-varden/x/ -> sa-fungerar-varden (used as docid)"""
     path = re.sub(r"^https?://[^/]+", "", url).strip("/")
-    slug = re.sub(r"[^a-zA-Z0-9-]+", "", path) or "start"
+    slug = re.sub(r"[^a-zA-Z0-9-]+", "__", path) or "start"
     return slug.casefold()

@@ -1,6 +1,6 @@
 import pytest
 
-from backend.tests.test_safety import is_emergency
+from backend.safety import is_emergency
 
 
 @pytest.mark.parametrize(
