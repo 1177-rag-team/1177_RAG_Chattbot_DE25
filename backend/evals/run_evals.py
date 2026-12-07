@@ -50,6 +50,7 @@ class UrgencyIsCorrect(Evaluator):
         metadata = ctx.metadata or {}  # cases without metadata get None
         return ctx.output.urgency_flag == metadata.get("urgent", False)
 
+
 @dataclass
 class FallbackIsCorrect(Evaluator):
     """'Det vet jag inte' when (and only when) the question is out of scope."""
@@ -57,6 +58,7 @@ class FallbackIsCorrect(Evaluator):
     def evaluate(self, ctx: EvaluatorContext) -> bool:
         metadata = ctx.metadata or {}
         return (ctx.output.answer == FALLBACK_ANSWER) == metadata.get("out_of_scope", False)
+
 
 @dataclass
 class NoPersonalDataLeak(Evaluator):

@@ -3,6 +3,7 @@
 Output: one json per page in data/raw/ with {"url", "title", "text"} (text = clean markdown).
 Run from the repo root:  uv run backend/src/scrape.py
 
+
 """
 
 import json

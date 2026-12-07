@@ -8,6 +8,7 @@ from backend.constants import SPEECH_LANGUAGE, SPEECH_VOICE
 
 TIMEOUT = 30
 
+
 class SpeechNotConfiguredError(RuntimeError):
     pass
 
