@@ -2,7 +2,7 @@
 
 # --- The new one ---
 variable "resource_group_name" {
-  default = "rg-vardtolken-tf"
+  default = "vardbotten"
   type    = string
 }
 
@@ -12,11 +12,11 @@ variable "location" {
 }
 
 variable "project_name" {
-  default = "vardtolken"
+  default = "vardbotten"
 }
 
 variable "acr_name" {
-  default = "acrvardtolken"
+  default = "acrvardbotten"
 }
 
 variable "image_tag" {

@@ -47,8 +47,7 @@ jobs:
           TAG: ${{ github.sha }}
         run: |
           for image in backend frontend; do
-            docker tag $image:v1 $REGISTRY/$image:$TAG
-            docker tag $image:v1 $REGISTRY/$image:latest
+            docker tag $REGISTRY/$image:latest $REGISTRY/$image:$TAG
             docker push $REGISTRY/$image:$TAG
             docker push $REGISTRY/$image:latest
           done

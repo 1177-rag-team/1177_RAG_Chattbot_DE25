@@ -10,7 +10,7 @@ services:
       - .env
     environment:
       - TESSERACT_CMD=   # override the Windows path from .env; empty → use PATH
-    image: acrvardtolken7dbsv4.azurecr.io/backend:latest
+    image: acrvardbotten7dbsv4.azurecr.io/backend:latest
 
   frontend:
     container_name: frontend
@@ -23,7 +23,7 @@ services:
       - API_URL=http://backend:8000
     depends_on:
       - backend
-    image: acrvardtolken7dbsv4.azurecr.io/frontend:latest
+    image: acrvardbotten7dbsv4.azurecr.io/frontend:latest
 
 
  
