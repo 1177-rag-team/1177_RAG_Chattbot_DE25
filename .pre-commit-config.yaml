@@ -1,0 +1,9 @@
+# --- Runs ruff automatically on every git commit (same checks as the "lint" job in CI) ---
+# Install once with: uv run pre-commit install
+repos:
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.17.6 # same ruff version as in uv.lock and ci.yml
+    hooks:
+      - id: ruff-check # linting
+        args: [--fix, --exit-non-zero-on-fix]
+      - id: ruff-format # formatting
