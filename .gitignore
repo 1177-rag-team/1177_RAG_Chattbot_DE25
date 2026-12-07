@@ -221,3 +221,10 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+**/.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+
+
+!backend/src/knowledge_base/chunks_1177.lance/**/*.manifest
