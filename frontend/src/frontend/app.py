@@ -1,9 +1,16 @@
-#runs the app
+# runs the app
 
 import streamlit as st
 
 from frontend.chat_logic import handle_submission, init_session_states
-from frontend.constants import APP_NAME, CAPTION, CHAT_HINT, LOGO_PATH, LOGO_WIDTH, SUGGESTIONS
+from frontend.constants import (
+    APP_NAME,
+    CAPTION,
+    CHAT_HINT,
+    LOGO_PATH,
+    LOGO_WIDTH,
+    SUGGESTIONS,
+)
 from frontend.theme.styles import apply_colors
 from frontend.ui.chat import display_chat_messages
 from frontend.ui.sidebar import sidebar
@@ -35,7 +42,10 @@ def layout():
 
     if not st.session_state.messages and not submission:
         selected = st.pills(
-            "Exempel på frågor", list(SUGGESTIONS), label_visibility="collapsed", key="suggestions"
+            "Exempel på frågor",
+            list(SUGGESTIONS),
+            label_visibility="collapsed",
+            key="suggestions",
         )
         if selected:
             submission = SUGGESTIONS[selected]

@@ -1,4 +1,3 @@
-
 """Local OCR with Tesseract - the image is processed in memory and never stored."""
 
 import os

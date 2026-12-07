@@ -10,12 +10,11 @@ import json
 import os
 import time
 
+from backend.chunking import slugify_url
+from backend.constants import CRAWL_LIMIT, CRAWL_START_URL, RAW_DATA_PATH, REGION_SLUGS
 from dotenv import load_dotenv
 from firecrawl import Firecrawl
 from firecrawl.v2.types import PaginationConfig
-
-from backend.chunking import slugify_url
-from backend.constants import CRAWL_LIMIT, CRAWL_START_URL, RAW_DATA_PATH, REGION_SLUGS
 
 load_dotenv()
 
@@ -35,7 +34,9 @@ def crawl_1177() -> list:
         formats=["markdown"],
         only_main_content=True,  # skip menus and footers
     )
-    print(f"crawl started (job id {job.id}) from {CRAWL_START_URL}, max {CRAWL_LIMIT} pages")
+    print(
+        f"crawl started (job id {job.id}) from {CRAWL_START_URL}, max {CRAWL_LIMIT} pages"
+    )
 
     while True:
         status = firecrawl.get_crawl_status(job.id, pagination_config=STATUS_ONLY)
@@ -45,9 +46,13 @@ def crawl_1177() -> list:
         time.sleep(POLL_SECONDS)
 
     if status.status != "completed":
-        raise RuntimeError(f"crawl {status.status} - check the job {job.id} in the Firecrawl dashboard")
+        raise RuntimeError(
+            f"crawl {status.status} - check the job {job.id} in the Firecrawl dashboard"
+        )
     print(f"done, credits used: {status.credits_used}")
-    return firecrawl.get_crawl_status(job.id).data  # now fetch all documents (auto paginated)
+    return firecrawl.get_crawl_status(
+        job.id
+    ).data  # now fetch all documents (auto paginated)
 
 
 def save_pages(documents: list) -> int:
@@ -60,7 +65,9 @@ def save_pages(documents: list) -> int:
             continue
         page = {"url": url, "title": metadata.title or url, "text": document.markdown}
         path = RAW_DATA_PATH / f"{slugify_url(url)}.json"
-        path.write_text(json.dumps(page, ensure_ascii=False, indent=2), encoding="utf-8")
+        path.write_text(
+            json.dumps(page, ensure_ascii=False, indent=2), encoding="utf-8"
+        )
         saved += 1
     return saved
 

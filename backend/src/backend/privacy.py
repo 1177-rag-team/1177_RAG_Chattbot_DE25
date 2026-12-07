@@ -1,4 +1,3 @@
-
 """Remove personal data before anything is sent to the LLM (and again on the LLM's answer).
 
 Two layers:
@@ -37,7 +36,7 @@ def redact_regex(text: str) -> str:
 
 @lru_cache(maxsize=1)
 def _ner_pipeline():
-    
+
     from transformers import pipeline
 
     return pipeline("ner", model=NER_MODEL, aggregation_strategy="simple")
@@ -56,12 +55,17 @@ def redact_ner(text: str) -> str:
             redacted_lines.append(line)
             continue
         entities = [
-            e for e in ner(line)
+            e
+            for e in ner(line)
             if e["entity_group"] in NER_LABELS and e["score"] >= NER_MIN_SCORE
         ]
         # replace from the end so earlier offsets stay valid
         for entity in sorted(entities, key=lambda e: e["start"], reverse=True):
-            line = line[: entity["start"]] + NER_LABELS[entity["entity_group"]] + line[entity["end"] :]
+            line = (
+                line[: entity["start"]]
+                + NER_LABELS[entity["entity_group"]]
+                + line[entity["end"] :]
+            )
         redacted_lines.append(line)
     return "\n".join(redacted_lines)
 

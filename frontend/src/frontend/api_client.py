@@ -10,8 +10,10 @@ TIMEOUT = 120
 class BackendError(Exception):
     pass
 
+
 def to_base64(data: bytes) -> str:
     return base64.b64encode(data).decode()
+
 
 def post(path: str, payload: dict) -> dict:
     try:
@@ -26,8 +28,10 @@ def post(path: str, payload: dict) -> dict:
         raise BackendError(str(detail))
     return response.json()
 
+
 def ask_chat(messages: list[dict]) -> dict:
     return post("/chat", {"messages": messages})
+
 
 def explain_letter(image: bytes) -> dict:
     return post("/letter/explain", {"image_base64": to_base64(image)})

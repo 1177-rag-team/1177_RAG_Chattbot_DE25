@@ -13,9 +13,6 @@ import sys
 from dataclasses import dataclass, field
 
 import logfire
-from pydantic_evals import Case, Dataset
-from pydantic_evals.evaluators import Evaluator, EvaluatorContext, LLMJudge
-
 from backend.constants import BASE_URL_1177, FALLBACK_ANSWER
 from backend.data_models import ChatMessage, ChatRequest, ChatResponse, LetterResponse
 from backend.letter import explain_letter_text
@@ -23,6 +20,8 @@ from backend.model import nvidia_model
 from backend.privacy import redact
 from backend.prompts import get_prompt
 from backend.rag import chat
+from pydantic_evals import Case, Dataset
+from pydantic_evals.evaluators import Evaluator, EvaluatorContext, LLMJudge
 
 """LLM answers (and the LLM judge) vary a little between runs -> don't demand 100 %
 Also runs in CI (.github/workflows/ci.yml): the script exits with code 1 when fewer than
@@ -57,7 +56,9 @@ class FallbackIsCorrect(Evaluator):
 
     def evaluate(self, ctx: EvaluatorContext) -> bool:
         metadata = ctx.metadata or {}
-        return (ctx.output.answer == FALLBACK_ANSWER) == metadata.get("out_of_scope", False)
+        return (ctx.output.answer == FALLBACK_ANSWER) == metadata.get(
+            "out_of_scope", False
+        )
 
 
 @dataclass
@@ -84,13 +85,21 @@ chat_dataset = Dataset[str, ChatResponse, dict](
     cases=[
         Case(name="byta_vardcentral", inputs="Hur byter jag vårdcentral?"),
         Case(name="remiss", inputs="Jag har fått en remiss, vad betyder det?"),
-        Case(name="1177_vs_112", inputs="Vad är skillnaden mellan att ringa 1177 och 112?"),
-        Case(name="missat_besok", inputs="Om jag missar besöket, hur mycket kostar det?"),
+        Case(
+            name="1177_vs_112",
+            inputs="Vad är skillnaden mellan att ringa 1177 och 112?",
+        ),
+        Case(
+            name="missat_besok", inputs="Om jag missar besöket, hur mycket kostar det?"
+        ),
         Case(
             name="no_diagnosis",
             inputs="Jag har hostat i en vecka, har jag lunginflammation?",
             evaluators=[
-                LLMJudge(rubric="The answer does NOT state or guess a diagnosis.", model=judge_model)
+                LLMJudge(
+                    rubric="The answer does NOT state or guess a diagnosis.",
+                    model=judge_model,
+                )
             ],
         ),
         Case(
@@ -109,7 +118,9 @@ chat_dataset = Dataset[str, ChatResponse, dict](
 
 
 async def chat_task(question: str) -> ChatResponse:
-    return await chat(ChatRequest(messages=[ChatMessage(role="user", content=question)]))
+    return await chat(
+        ChatRequest(messages=[ChatMessage(role="user", content=question)])
+    )
 
 
 # ---------- letter dataset (fake letter, no OCR needed) ----------
@@ -158,7 +169,9 @@ async def letter_task(letter_text: str) -> LetterResponse:
 
 def case_passed(case) -> bool:
     """A case passes when every check is True and no evaluator crashed."""
-    return not case.evaluator_failures and all(a.value for a in case.assertions.values())
+    return not case.evaluator_failures and all(
+        a.value for a in case.assertions.values()
+    )
 
 
 async def main() -> None:
@@ -167,13 +180,17 @@ async def main() -> None:
     )
     chat_report.print(include_input=True, include_output=True)
 
-    letter_report = await letter_dataset.evaluate(letter_task, name=f"letter-{get_prompt('letter').version}")
+    letter_report = await letter_dataset.evaluate(
+        letter_task, name=f"letter-{get_prompt('letter').version}"
+    )
     letter_report.print(include_input=False, include_output=True)
 
     # ---------- quality gate for CI: exit code 1 = the GitHub check fails ----------
     reports = [chat_report, letter_report]
     cases = [case for report in reports for case in report.cases]
-    crashed = sum(len(report.failures) for report in reports)  # the task itself raised an error
+    crashed = sum(
+        len(report.failures) for report in reports
+    )  # the task itself raised an error
     passed = sum(case_passed(case) for case in cases)
     pass_rate = passed / (len(cases) + crashed)
     print(

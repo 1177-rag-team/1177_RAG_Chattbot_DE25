@@ -1,11 +1,15 @@
 import pytest
-
 from backend.safety import is_emergency
 
 
 @pytest.mark.parametrize(
     "text",
-    ["Min pappa har ont i bröstet", "Hon är MEDVETSLÖS", "Jag vill ta mitt liv", "he can't breathe"],
+    [
+        "Min pappa har ont i bröstet",
+        "Hon är MEDVETSLÖS",
+        "Jag vill ta mitt liv",
+        "he can't breathe",
+    ],
 )
 def test_detects_emergency(text):
     assert is_emergency(text)

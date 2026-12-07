@@ -1,4 +1,3 @@
-
 import os
 from xml.sax.saxutils import escape
 
@@ -16,7 +15,9 @@ class SpeechNotConfiguredError(RuntimeError):
 def _credentials() -> tuple[str, str]:
     key, region = os.getenv("AZURE_SPEECH_KEY"), os.getenv("AZURE_SPEECH_REGION")
     if not key or not region:
-        raise SpeechNotConfiguredError("Set AZURE_SPEECH_KEY and AZURE_SPEECH_REGION in .env")
+        raise SpeechNotConfiguredError(
+            "Set AZURE_SPEECH_KEY and AZURE_SPEECH_REGION in .env"
+        )
     return key, region
 
 
@@ -35,7 +36,11 @@ async def speech_to_text(wav_bytes: bytes) -> str:
         )
     response.raise_for_status()
     data = response.json()
-    return data.get("DisplayText", "") if data.get("RecognitionStatus") == "Success" else ""
+    return (
+        data.get("DisplayText", "")
+        if data.get("RecognitionStatus") == "Success"
+        else ""
+    )
 
 
 async def text_to_speech(text: str) -> bytes:

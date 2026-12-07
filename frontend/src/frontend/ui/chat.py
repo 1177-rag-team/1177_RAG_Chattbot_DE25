@@ -19,7 +19,11 @@ def display_message(index: int, message: dict):
     avatar = ASSISTANT_AVATAR if message["role"] == "assistant" else None
     with st.chat_message(message["role"], avatar=avatar):
         if message.get("urgent"):
-            st.error(message["content"], title="Ring 112 vid fara för liv", icon=":material/emergency:")
+            st.error(
+                message["content"],
+                title="Ring 112 vid fara för liv",
+                icon=":material/emergency:",
+            )
         else:
             st.markdown(message["content"])
 
@@ -32,8 +36,12 @@ def display_message(index: int, message: dict):
             st.audio(message["audio"], format="audio/mpeg")
         else:
             st.button(
-                "Lyssna", icon=":material/volume_up:", key=f"listen_{index}",
-                on_click=read_aloud, args=(index,), type="tertiary",
+                "Lyssna",
+                icon=":material/volume_up:",
+                key=f"listen_{index}",
+                on_click=read_aloud,
+                args=(index,),
+                type="tertiary",
             )
         if "audio_error" in message:
             st.caption(message.pop("audio_error"))

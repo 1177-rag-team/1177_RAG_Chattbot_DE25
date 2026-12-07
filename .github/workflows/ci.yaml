@@ -1,0 +1,122 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main, dev]
+  workflow_dispatch: # "Run workflow" button in the Actions tab (runs all four jobs)
+
+jobs:
+# --- 1. code style - fast, no install of the heavy packages needed ---
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      
+    - uses: actions/checkout@v7
+
+      
+    - name: Install uv
+      uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d
+      with:
+        python-version: "3.13"
+
+      
+    - name: Ruff lint
+      run: uvx ruff@0.17.6 check .
+
+      
+    - name: Ruff format check
+      run: uvx ruff@0.17.6 format --check .
+
+# --- 2. unit tests - redaction, emergency check, chunking (no API keys needed) ---
+unit-tests:
+    runs-on: ubuntu-latest
+    needs: lint
+    steps:
+      
+      - uses: actions/checkout@v7
+
+      
+      - name: Install uv
+        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d
+        with:
+          python-version: "3.13"
+
+      
+      - run: uv sync --all-packages
+
+      
+      - name: Pytest
+        run: uv run pytest
+
+# --- 3. evals - the real chatbot + letter explainer on fake data, scored by an LLM judge
+evals:
+    # only for pull requests into main (or a manual run) - every eval run costs LLM calls
+    if: github.base_ref == 'main' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    needs: unit-tests
+    env:
+      NVIDIA_API: ${{ secrets.NVIDIA_API }}
+      COHERE_API_KEY: ${{ secrets.COHERE_API_KEY }}
+      LOGFIRE_TOKEN: ${{ secrets.LOGFIRE_TOKEN }} # results also show up in Logfire
+    steps:
+      
+      - uses: actions/checkout@v7
+
+      
+      - name: Install uv
+        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d
+        with:
+          python-version: "3.13"
+
+      
+      - run: uv sync --all-packages
+
+      # our evals call the backend functions directly, so no server has to be started
+      # (the script exits with code 1 when too few cases pass -> red check)
+      
+      - name: Run evals
+        run: uv run backend/evals/run_evals.py
+
+# --- 4. docker smoke test - build both images, start them and check that they answer ---
+docker-test:
+    runs-on: ubuntu-latest
+    needs: unit-tests
+    steps:
+      
+      - uses: actions/checkout@v7
+
+      
+      - name: Create .env from secrets
+        run: |
+          echo "NVIDIA_API=${{ secrets.NVIDIA_API }}" >> .env
+          echo "COHERE_API_KEY=${{ secrets.COHERE_API_KEY }}" >> .env
+          echo "LOGFIRE_TOKEN=${{ secrets.LOGFIRE_TOKEN }}" >> .env
+
+      
+      - name: Start backend
+        run: docker compose up -d --build backend
+
+      
+      - name: Check backend responds# retry for up to ~60 s while the container starts
+        run: curl --fail --retry 15 --retry-delay 4 --retry-all-errors http://localhost:8000/health
+
+      
+      - name: Start frontend
+        run: docker compose up -d --build frontend
+
+      
+      - name: Check frontend responds
+        run: curl --fail --retry 15 --retry-delay 4 --retry-all-errors http://localhost:8501/
+
+      
+      - name: Show logs on failure
+        if: failure()
+        run: |
+          docker compose ps -a
+          docker compose logs --tail=200
+
+      
+      - name: Tear down
+        if: always()
+        run: docker compose down -v
+

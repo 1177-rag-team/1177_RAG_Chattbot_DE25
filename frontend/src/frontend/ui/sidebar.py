@@ -30,8 +30,8 @@ def sidebar():
         st.space("medium")
         with st.container(key="help_card"):
             st.markdown(
-            "<h3 style='text-align: center;'> Så fungerar det</h3>",
-            unsafe_allow_html=True,
+                "<h3 style='text-align: center;'> Så fungerar det</h3>",
+                unsafe_allow_html=True,
             )
             st.markdown("### Så fungerar det")
             st.markdown(HOW_IT_WORKS)
@@ -46,6 +46,11 @@ def sidebar():
         )
 
         st.space("medium")
-        if st.button("Ny konversation", icon=":material/refresh:", key="new_chat", width="stretch"):
+        if st.button(
+            "Ny konversation",
+            icon=":material/refresh:",
+            key="new_chat",
+            width="stretch",
+        ):
             st.session_state.messages = []
             st.rerun()

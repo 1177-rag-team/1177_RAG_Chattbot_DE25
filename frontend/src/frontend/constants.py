@@ -4,7 +4,9 @@ from pathlib import Path
 
 # ---------- app ----------
 APP_NAME = "VårdBotten"
-CAPTION = "Hjälp att hitta rätt i vården och förstå brev från vården, baserat på www.1177.se"
+CAPTION = (
+    "Hjälp att hitta rätt i vården och förstå brev från vården, baserat på www.1177.se"
+)
 LOGO_PATH = Path(__file__).resolve().parent.parent / "assets" / "bot_image.jpg"
 LOGO_WIDTH = 800
 ASSISTANT_AVATAR = str(LOGO_PATH)

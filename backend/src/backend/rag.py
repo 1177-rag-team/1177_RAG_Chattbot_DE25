@@ -1,9 +1,14 @@
-
 """The 1177 chatbot: emergency check -> 'vet inte' threshold -> redaction -> RAG agent -> redaction."""
 
 import logfire
 from pydantic_ai import Agent, ModelRetry, RunContext
-from pydantic_ai.messages import ModelMessage, ModelRequest, ModelResponse, TextPart, UserPromptPart
+from pydantic_ai.messages import (
+    ModelMessage,
+    ModelRequest,
+    ModelResponse,
+    TextPart,
+    UserPromptPart,
+)
 from pydantic_ai.toolsets import FunctionToolset
 
 from backend.constants import (
@@ -35,7 +40,9 @@ def rag_instructions(ctx: RunContext[None]) -> str:
 
 
 def emergency_response() -> ChatResponse:
-    return ChatResponse(answer=EMERGENCY_ANSWER, sources=[BASE_URL_1177], urgency_flag=True)
+    return ChatResponse(
+        answer=EMERGENCY_ANSWER, sources=[BASE_URL_1177], urgency_flag=True
+    )
 
 
 def fallback_response() -> ChatResponse:

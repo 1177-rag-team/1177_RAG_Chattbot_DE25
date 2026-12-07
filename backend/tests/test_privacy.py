@@ -1,5 +1,4 @@
 import pytest
-
 from backend.privacy import redact
 
 

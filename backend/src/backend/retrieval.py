@@ -11,7 +11,9 @@ class KnowledgeBaseMissingError(RuntimeError):
     pass
 
 
-@lru_cache(maxsize=1)  # failures are not cached, so it works as soon as ingestion has run
+@lru_cache(
+    maxsize=1
+)  # failures are not cached, so it works as soon as ingestion has run
 def get_table():
     try:
         return lancedb.connect(uri=VECTOR_DATABASE_PATH).open_table(TABLE_NAME)
@@ -26,7 +28,7 @@ def search_chunks(query: str, k: int = TOP_K) -> list[dict]:
         get_table()
         .search(query)
         .distance_type("cosine")
-        .select(["url", "title", "section", "text",  "_distance"])
+        .select(["url", "title", "section", "text", "_distance"])
         .limit(k)
         .to_list()
     )

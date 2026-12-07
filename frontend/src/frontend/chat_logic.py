@@ -43,7 +43,10 @@ def handle_question(question: str):
     add_message("user", question)
     answer = api.ask_chat(recent_history())
     add_message(
-        "assistant", answer["answer"], sources=answer["sources"], urgent=answer["urgency_flag"]
+        "assistant",
+        answer["answer"],
+        sources=answer["sources"],
+        urgent=answer["urgency_flag"],
     )
 
 

@@ -1,4 +1,3 @@
-
 """Split a 1177 markdown page into chunks at every '## ' subheading."""
 
 import re

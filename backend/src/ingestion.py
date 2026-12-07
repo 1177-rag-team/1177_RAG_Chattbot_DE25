@@ -9,7 +9,6 @@ import time
 from pathlib import Path
 
 import lancedb
-
 from backend.chunking import chunk_markdown, slugify_url
 from backend.constants import RAW_DATA_PATH, TABLE_NAME, VECTOR_DATABASE_PATH
 from backend.data_models import Chunk
@@ -40,7 +39,12 @@ def ingest_pages(table) -> None:
         if chunks:
             table.add(
                 [
-                    {"doc_id": doc_id, "url": page["url"], "title": page["title"], **chunk}
+                    {
+                        "doc_id": doc_id,
+                        "url": page["url"],
+                        "title": page["title"],
+                        **chunk,
+                    }
                     for chunk in chunks
                 ]
             )

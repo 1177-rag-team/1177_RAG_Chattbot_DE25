@@ -1,5 +1,4 @@
-
-#Prompt versioning
+# Prompt versioning
 
 import os
 from dataclasses import dataclass
@@ -13,8 +12,8 @@ _COMMON_RULES = (
     "Du är en hjälpsam guide till den svenska vården och till webbplatsen www.1177.se.\n"
     "Regler:\n"
     "- Svara bara utifrån texterna du får från verktyget retrieve_chunks. Gissa aldrig.\n"
-    f"- Om texterna inte handlar om frågan alls, svara exakt: '{FALLBACK_ANSWER}'\n"   
-    "- Om texterna bara delvis svarar på frågan: svara med det som står i texterna "    
+    f"- Om texterna inte handlar om frågan alls, svara exakt: '{FALLBACK_ANSWER}'\n"
+    "- Om texterna bara delvis svarar på frågan: svara med det som står i texterna "
     "och hänvisa till 1177.se för resten.\n"
     "- Ställ aldrig diagnoser och ge inga medicinska bedömningar, bara förklaringar.\n"
     "- Vid tecken på akut fara: säg att personen ska ringa 112.\n"
@@ -51,7 +50,9 @@ class Prompt:
 def _local_version(name: str) -> str:
     version = os.getenv(f"PROMPT_VERSION_{name.upper()}", LATEST[name])
     if version not in PROMPTS[name]:
-        raise ValueError(f"Unknown prompt version {version!r} for {name!r}: {list(PROMPTS[name])}")
+        raise ValueError(
+            f"Unknown prompt version {version!r} for {name!r}: {list(PROMPTS[name])}"
+        )
     return version
 
 
@@ -67,5 +68,9 @@ def _managed_variable(name: str):
 def get_prompt(name: str) -> Prompt:
     with _managed_variable(name).get() as resolved:
         # a version set remotely in the Logfire UI wins, otherwise the local git version
-        remote = resolved.label or (f"remote-{resolved.version}" if resolved.version else None)
-        return Prompt(name=name, version=remote or _local_version(name), text=resolved.value)
+        remote = resolved.label or (
+            f"remote-{resolved.version}" if resolved.version else None
+        )
+        return Prompt(
+            name=name, version=remote or _local_version(name), text=resolved.value
+        )
