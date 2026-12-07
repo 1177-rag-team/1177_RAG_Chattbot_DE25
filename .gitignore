@@ -225,4 +225,6 @@ __marimo__/
 *.tfstate
 *.tfstate.*
 *.tfvars
-backend/src/knowledge_base/chunks_1177.lance/
+
+
+!backend/src/knowledge_base/chunks_1177.lance/**/*.manifest
