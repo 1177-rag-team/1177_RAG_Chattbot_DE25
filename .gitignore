@@ -1,6 +1,12 @@
 .env
 .venv
+knowledge_base/
 
+# Terraform:
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
 
 # Byte-compiled / optimized / DLL files
 __pycache__/

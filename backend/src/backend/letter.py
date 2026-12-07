@@ -10,7 +10,8 @@ from backend.model import nvidia_model
 from backend.ocr import image_to_text
 from backend.privacy import redact, redact_fields
 from backend.prompts import get_prompt
-from backend.retrieval import only_1177_sources, retrieve_chunks
+# from backend.retrieval import only_1177_sources, retrieve_chunks # the one the guys have without RagDeps
+from backend.retrieval import RagDeps, add_section_links, retrieve_chunks, only_1177_sources
 
 # --- Less  than 30 characters means OCR found nothing useful (blurry or blank photo) 
 # --- Will ask for a new photo, instead of guessing
@@ -23,6 +24,7 @@ letter_agent = Agent(
     retries=2,
     output_type=LetterResponse,
     toolsets=[FunctionToolset([retrieve_chunks])],
+    deps_type=RagDeps,                                                          # guys don t have it
 )
 
 
@@ -37,6 +39,7 @@ def ensure_1177_source(output: LetterResponse) -> LetterResponse:
     output.sources = only_1177_sources(output.sources) or [BASE_URL_1177]
     return output
 
+
 # --- Its own error type, so api.py can turn it into a friendly 422 message instead of crash ---
 class UnreadableLetterError(ValueError):
     pass
@@ -44,9 +47,12 @@ class UnreadableLetterError(ValueError):
 # --- The explanation step on already redacted text. It's separate so the evals  can test it with a fake letter ---
 async def explain_letter_text(clean_text: str) -> LetterResponse:
     """Explain an already redacted letter text (also used directly by the evals)."""
+    deps = RagDeps()                                                            # guys don t have it
     prompt = get_prompt("letter")
     with logfire.span("letter explain", prompt_version=prompt.version):
-        result = await letter_agent.run(clean_text)
+        result = await letter_agent.run(clean_text, deps=deps)                  # guys don t have it
+    letter = result.output                                                      # guys don t have it
+    letter.sources = add_section_links(letter.sources, deps)                    # guys don t have it
     return redact_fields(result.output, ["document_type", "what", "when", "what_to_do"])
 
 # --- The full pipeline: photo → local OCR → too little text? → redact → explain → redact the answer ---

@@ -7,7 +7,10 @@ authors = [
     { name = "giraudc - cpu", email = "giraudcgc@gmail.com" }
 ]
 requires-python = ">=3.13"
-dependencies = ["streamlit", "httpx"]
+dependencies = [
+    "streamlit",
+    "httpx",
+]
 
 [project.scripts]
 frontend = "frontend:main"
