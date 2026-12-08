@@ -12,18 +12,11 @@ resource "azurerm_container_app" "web" {
     identity_ids = [azurerm_user_assigned_identity.apps.id]
   }
 
-  secret {
-    name  = "acr-password"
-    value = azurerm_container_registry.acr.admin_password
-  }
-
+  
   registry {
-    server               = azurerm_container_registry.acr.login_server
-    username             = azurerm_container_registry.acr.admin_username
-    password_secret_name = "acr-password"
+    server   = azurerm_container_registry.acr.login_server
+    identity = azurerm_user_assigned_identity.apps.id
   }
-
-
 
 
   template {
