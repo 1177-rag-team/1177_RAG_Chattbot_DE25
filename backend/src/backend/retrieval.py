@@ -25,12 +25,11 @@ def search_chunks(query: str, k: int = TOP_K) -> list[dict]:
     return (
         get_table()
         .search(query)
-        .distance_type("cosine")
-        .select(["url", "title", "section", "text",  "_distance"])
+        .metric("cosine")
+        .select(["url", "title", "section", "text"])  # vector search always adds _distance
         .limit(k)
         .to_list()
     )
-
 
 def retrieve_chunks(query: str) -> str:
     """Search the 1177 knowledge base and return the most relevant texts with url, title and section.
