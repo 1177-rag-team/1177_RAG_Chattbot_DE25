@@ -39,12 +39,12 @@ variable "logfire_token" {
   sensitive = true
 }
 
-variable "azure_speech_key" {
-  type      = string
-  sensitive = true
-}
+# variable "azure_speech_key" {
+#   type      = string
+#   sensitive = true
+# }
 
-variable "azure_speech_region" {
-  type    = string
-  default = "belgiumcentral"
-}
+# variable "azure_speech_region" {
+#   type    = string
+#   default = "belgiumcentral"
+# }
