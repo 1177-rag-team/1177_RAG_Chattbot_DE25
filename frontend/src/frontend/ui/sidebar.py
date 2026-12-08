@@ -33,7 +33,7 @@ def sidebar():
                 "<h3 style='text-align: center;'> Så fungerar det</h3>",
                 unsafe_allow_html=True,
             )
-            st.markdown("### Så fungerar det")
+
             st.markdown(HOW_IT_WORKS)
 
         st.space("medium")
