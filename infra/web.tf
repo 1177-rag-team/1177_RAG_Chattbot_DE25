@@ -1,21 +1,23 @@
 
-# --- new one 261207 at 22:35 changes
-
+#
 resource "azurerm_container_app" "web" {
   name                         = "${var.project_name}-web"
   resource_group_name          = azurerm_resource_group.rg.name
   container_app_environment_id = azurerm_container_app_environment.env.id
   revision_mode                = "Single"
+  workload_profile_name        = "Consumption" # matches the environment's default profile
 
   identity {
     type         = "UserAssigned"
     identity_ids = [azurerm_user_assigned_identity.apps.id]
   }
 
+  
   registry {
     server   = azurerm_container_registry.acr.login_server
     identity = azurerm_user_assigned_identity.apps.id
   }
+
 
   template {
     container {
@@ -35,15 +37,20 @@ resource "azurerm_container_app" "web" {
   ingress {
     external_enabled = true
     target_port      = 8501
+    transport        = "http"
     traffic_weight {
       percentage      = 100
       latest_revision = true
     }
   }
 
-  # --- CD (GitHub Actions) sets the image -> terraform apply must not reset it ---
   lifecycle {
-    ignore_changes = [template[0].container[0].image]
+    ignore_changes = [
+      template[0].container[0].image,         # CD (GitHub Actions) sets the image
+      template[0].http_scale_rule,            # Azure's default scaling settings,
+      template[0].cooldown_period_in_seconds, # not managed by us
+      template[0].polling_interval_in_seconds,
+    ]
   }
 
   depends_on = [azurerm_role_assignment.acr_pull]
