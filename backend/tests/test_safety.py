@@ -17,4 +17,3 @@ def test_detects_emergency(text):
 )
 def test_normal_questions_are_not_emergencies(text):
     assert not is_emergency(text)
-    

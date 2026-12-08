@@ -1,4 +1,5 @@
-"""Split a 1177 markdown page into chunks at every '##' subheading."""
+
+"""Split a 1177 markdown page into chunks at every '## ' subheading."""
 
 import re
 
@@ -8,9 +9,10 @@ HEADING_2 = re.compile(r"^## +(.+?)\s*$", re.MULTILINE)
 
 
 def chunk_markdown(markdown: str, title: str) -> list[dict]:
-    # Return a list of {"section", "text"}. Text before the first ## gets the page title as section.
-    # The title + section is prepended to the text so the embedding knows the context of the chunk.
-    
+    """Return a list of {"section", "text"}. Text before the first ## gets the page title as section.
+
+    The title + section is prepended to the text so the embedding knows the context of the chunk.
+    """
     chunks = []
     matches = list(HEADING_2.finditer(markdown))
     boundaries = [(title, 0)] + [(m.group(1), m.start()) for m in matches]
@@ -26,7 +28,7 @@ def chunk_markdown(markdown: str, title: str) -> list[dict]:
 
 
 def slugify_url(url: str) -> str:
-    """https://www.1177.se/sa-fungerar-varden/x/ -> sa-fungerar-varden (used as docid)"""
+    """https://www.1177.se/sa-fungerar-varden/x/ -> sa-fungerar-varden__x (used as doc_id)."""
     path = re.sub(r"^https?://[^/]+", "", url).strip("/")
-    slug = re.sub(r"[^a-zA-Z0-9-]+", "__", path) or "start"
+    slug = re.sub(r"[^a-zA-Z0-9_-]+", "__", path) or "start"
     return slug.casefold()

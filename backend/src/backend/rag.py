@@ -1,12 +1,9 @@
+
+"""The 1177 chatbot: emergency check -> 'vet inte' threshold -> redaction -> RAG agent -> redaction."""
+
 import logfire
 from pydantic_ai import Agent, ModelRetry, RunContext
-from pydantic_ai.messages import (
-    ModelMessage,
-    ModelRequest,
-    ModelResponse,
-    TextPart,
-    UserPromptPart,
-)
+from pydantic_ai.messages import ModelMessage, ModelRequest, ModelResponse, TextPart, UserPromptPart
 from pydantic_ai.toolsets import FunctionToolset
 
 from backend.constants import (
@@ -24,27 +21,27 @@ from backend.retrieval import only_1177_sources, retrieve_chunks, search_chunks
 from backend.safety import is_emergency
 
 rag_agent = Agent(
-    model=nvidia_model(),                            # the LLM (NVIDIA API).
-    name="rag_agent",                                
-    retries=2,                                       # retry up to 2 times if output.
-    output_type=ChatResponse,                        # must return {answer, sources, urgency_flag}.
-    toolsets=[FunctionToolset([retrieve_chunks])],   # the one tool it can call.
+    model=nvidia_model(),
+    name="rag_agent",
+    retries=2,
+    output_type=ChatResponse,
+    toolsets=[FunctionToolset([retrieve_chunks])],
 )
 
-# Gives the agent it's system prompt.
+
 @rag_agent.instructions
 def rag_instructions(ctx: RunContext[None]) -> str:
     return get_prompt("rag").text
 
-# Builds a fixed answer for emergencies.
+
 def emergency_response() -> ChatResponse:
     return ChatResponse(answer=EMERGENCY_ANSWER, sources=[BASE_URL_1177], urgency_flag=True)
 
-# Builds a standard response "Det vet jag inte." and link too 1177
+
 def fallback_response() -> ChatResponse:
     return ChatResponse(answer=FALLBACK_ANSWER, sources=[BASE_URL_1177])
 
-# Quality checks after LLM has answers and before the answer is accepted.
+
 @rag_agent.output_validator
 def require_1177_source(output: ChatResponse) -> ChatResponse:
     if output.answer.strip().startswith(FALLBACK_ANSWER[:15]):  # "Det vet jag inte"
@@ -57,7 +54,7 @@ def require_1177_source(output: ChatResponse) -> ChatResponse:
         )
     return output
 
-# Converts the frontend's chat history into sthe format pydantic-ai expects.
+
 def to_model_messages(messages: list[ChatMessage]) -> list[ModelMessage]:
     """Frontend chat history -> pydantic-ai message history (user text is redacted again)."""
     return [
@@ -67,16 +64,17 @@ def to_model_messages(messages: list[ChatMessage]) -> list[ModelMessage]:
         for m in messages
     ]
 
-# Decides whether a question has anthing to do with 1177, before spedning any token.
+
 def is_out_of_scope(messages: list[ChatMessage]) -> bool:
     """Skip the LLM when even the best chunk is far away from the question.
+
     The previous user question is included so follow ups like 'vad kostar det?' still find context.
     """
     user_texts = [m.content for m in messages if m.role == "user"][-2:]
     hits = search_chunks(" ".join(user_texts), k=1)
     return not hits or hits[0]["_distance"] > MAX_DISTANCE
 
-# The main entry point.
+
 async def chat(request: ChatRequest) -> ChatResponse:
     messages = request.messages[-HISTORY_TURNS:]
     question = messages[-1].content
@@ -86,8 +84,8 @@ async def chat(request: ChatRequest) -> ChatResponse:
         logfire.info("emergency keyword detected")
         return emergency_response()
 
-    # 2.nothing relevant in the knowledge base -> "vet inte", no LLM
-    if is_out_of_scope(messages):   
+    # 2. nothing relevant in the knowledge base -> "vet inte", no LLM
+    if is_out_of_scope(messages):
         logfire.info("out of scope, best hit above distance threshold")
         return fallback_response()
 

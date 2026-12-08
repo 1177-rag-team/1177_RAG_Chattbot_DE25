@@ -1,4 +1,4 @@
-"""Vector search in LanceDB - shared by the chat agent and the letter agent (DRY)."""
+"""Vector search in LanceDB - shared by the chat agent and the letter agent."""
 
 from functools import lru_cache
 
@@ -8,10 +8,10 @@ from backend.constants import BASE_URL_1177, TABLE_NAME, TOP_K, VECTOR_DATABASE_
 
 
 class KnowledgeBaseMissingError(RuntimeError):
-   pass
+    pass
 
 
-@lru_cache(maxsize=1) # failures are not cached, so it works as soon as ingestion has run
+@lru_cache(maxsize=1)  # failures are not cached, so it works as soon as ingestion has run
 def get_table():
     try:
         return lancedb.connect(uri=VECTOR_DATABASE_PATH).open_table(TABLE_NAME)
@@ -25,8 +25,8 @@ def search_chunks(query: str, k: int = TOP_K) -> list[dict]:
     return (
         get_table()
         .search(query)
-        .metric("cosine")
-        .select(["url", "title", "section", "text",])
+        .distance_type("cosine")
+        .select(["url", "title", "section", "text",  "_distance"])
         .limit(k)
         .to_list()
     )

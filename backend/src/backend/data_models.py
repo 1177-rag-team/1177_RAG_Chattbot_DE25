@@ -81,3 +81,4 @@ class SpeechRequest(BaseModel):
 
 class SpeechResponse(BaseModel):
     audio_base64: str = Field(description="mp3 audio, base64 encoded")
+

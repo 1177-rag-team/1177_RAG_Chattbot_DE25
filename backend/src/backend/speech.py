@@ -1,5 +1,3 @@
-# --- Source: https://learn.microsoft.com/en-us/azure/ai-services/speech-service/
- 
 
 import os
 from xml.sax.saxutils import escape
@@ -9,6 +7,7 @@ import httpx
 from backend.constants import SPEECH_LANGUAGE, SPEECH_VOICE
 
 TIMEOUT = 30
+
 
 class SpeechNotConfiguredError(RuntimeError):
     pass
@@ -37,6 +36,8 @@ async def speech_to_text(wav_bytes: bytes) -> str:
     response.raise_for_status()
     data = response.json()
     return data.get("DisplayText", "") if data.get("RecognitionStatus") == "Success" else ""
+
+
 async def text_to_speech(text: str) -> bytes:
     """Text -> mp3 bytes. Wrapped in one function so the provider is easy to swap later."""
     key, region = _credentials()
