@@ -48,7 +48,7 @@ resource "azurerm_container_app" "api" {
   }
   secret {
     name  = "azure-speech-key"
-    value = var.azure_speech_key
+    value = azurerm_cognitive_account.speech.primary_access_key
   }
 template {
     container {
@@ -75,7 +75,7 @@ template {
       }
       env {
         name  = "AZURE_SPEECH_REGION"
-        value = var.azure_speech_region
+        value = azurerm_cognitive_account.speech.location
       }
     }
   }

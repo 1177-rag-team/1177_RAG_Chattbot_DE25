@@ -37,3 +37,8 @@ output "backend_url" {
 output "frontend_url" {
   value = "https://${azurerm_container_app.web.ingress[0].fqdn}" # the app for the presentation
 }
+
+output "speech_key" {
+  value     = azurerm_cognitive_account.speech.primary_access_key
+  sensitive = true
+}
