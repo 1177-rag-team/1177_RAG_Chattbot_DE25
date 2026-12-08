@@ -1,9 +1,17 @@
 # --- Extended: registry access, API keys as secrets, and CD owns the image ---
 
+#
+
 resource "azurerm_container_app_environment" "env" {
   name                = "${var.project_name}-cae"
   resource_group_name = azurerm_resource_group.rg.name
-  location            = "norwayeast"                    #var.apps_location
+  location            = var.apps_location
+
+  # --- Azure adds this default profile itself; without it here, terraform tries to remove it and fails ---
+  workload_profile {
+    name                  = "Consumption"
+    workload_profile_type = "Consumption"
+  }
 }
 
 # ---------- backend (FastAPI) ----------
@@ -12,6 +20,7 @@ resource "azurerm_container_app" "api" {
   resource_group_name          = azurerm_resource_group.rg.name
   container_app_environment_id = azurerm_container_app_environment.env.id
   revision_mode                = "Single"
+  workload_profile_name        = "Consumption" # matches the environment's default profile
 
   # --- how the app logs in to our registry (fixes "Authentication failed when pulling") ---
   identity {
@@ -41,8 +50,7 @@ resource "azurerm_container_app" "api" {
     name  = "azure-speech-key"
     value = var.azure_speech_key
   }
-
-  template {
+template {
     container {
       name   = "api"
       image  = "mcr.microsoft.com/k8se/quickstart:latest" # placeholder, CD replaces it
@@ -75,15 +83,20 @@ resource "azurerm_container_app" "api" {
   ingress {
     external_enabled = true
     target_port      = 8000
+    transport        = "http"
     traffic_weight {
       percentage      = 100
       latest_revision = true
     }
   }
 
-  # --- CD (GitHub Actions) sets the image -> terraform apply must not reset it ---
   lifecycle {
-    ignore_changes = [template[0].container[0].image]
+    ignore_changes = [
+      template[0].container[0].image,         # CD (GitHub Actions) sets the image
+      template[0].http_scale_rule,            # Azure's default scaling settings,
+      template[0].cooldown_period_in_seconds, # not managed by us
+      template[0].polling_interval_in_seconds,
+    ]
   }
 
   depends_on = [azurerm_role_assignment.acr_pull]
