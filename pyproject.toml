@@ -4,11 +4,17 @@ version = "0.1.0"
 description = "Add your description here"
 readme = "README.md"
 requires-python = ">=3.13"
-dependencies = ["firecrawl-py", 
-                "ipykernel"]
+dependencies = ["firecrawl-py", "ipykernel"]
 
 [tool.uv.workspace]
 members = [
     "backend",
     "frontend",
+]
+
+[dependency-groups]
+dev = [
+    "pre-commit>=4.7.0",
+    "pytest>=9.2.0",
+    "ruff>=0.17.6",
 ]

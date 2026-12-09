@@ -1,4 +1,4 @@
-"""Vector search in LanceDB - shared by the chat agent and the letter agent (DRY)."""
+"""Vector search in LanceDB - shared by the chat agent and the letter agent."""
 
 from functools import lru_cache
 
@@ -7,18 +7,20 @@ import lancedb
 from backend.constants import BASE_URL_1177, TABLE_NAME, TOP_K, VECTOR_DATABASE_PATH
 
 
-#class KnowledgeBaseMissingError(RuntimeError):
-#    pass
+class KnowledgeBaseMissingError(RuntimeError):
+    pass
 
 
-#@lru_cache(maxsize=1) # failures are not cached, so it works as soon as ingestion has run
+@lru_cache(
+    maxsize=1
+)  # failures are not cached, so it works as soon as ingestion has run
 def get_table():
-    #try:
-    return lancedb.connect(uri=VECTOR_DATABASE_PATH).open_table(TABLE_NAME)
-    #except (ValueError, FileNotFoundError) as error:
-    #    raise KnowledgeBaseMissingError(
-    #        "The knowledge base is empty - run scrape.py and ingestion.py first"
-    #    ) from error"""
+    try:
+        return lancedb.connect(uri=VECTOR_DATABASE_PATH).open_table(TABLE_NAME)
+    except (ValueError, FileNotFoundError) as error:
+        raise KnowledgeBaseMissingError(
+            "The knowledge base is empty - run scrape.py and ingestion.py first"
+        ) from error
 
 
 def search_chunks(query: str, k: int = TOP_K) -> list[dict]:

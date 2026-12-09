@@ -1,0 +1,75 @@
+name: CD
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch: # "Run workflow" button in the Actions tab (deploy manually)
+
+permissions:
+  id-token: write # lets GitHub log in to Azure without a password (OIDC)
+  contents: read # lets the workflow read the code
+
+# --- Names of the Azure resources created by Terraform (infra/). Not secret, so they live here ---
+# If you change project_name in terraform.tfvars, change these too (see terraform output).
+env:
+  RESOURCE_GROUP: rg-vardbotten
+  BACKEND_APP: vardbotten-api
+  FRONTEND_APP: vardbotten-web
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      
+      - uses: actions/checkout@v7
+
+# --- 1. build the same images as docker compose build does locally ---
+      
+      - name: Build images
+        run: |
+          touch .env  # docker compose wants the file to exist, the keys live in Azure
+          docker compose build
+
+# --- 2. log in to our private image registry in Azure (ACR) ---
+      
+      - name: Log in to Azure Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ${{ secrets.REGISTRY_LOGIN_SERVER }}
+          username: ${{ secrets.REGISTRY_USERNAME }}
+          password: ${{ secrets.REGISTRY_PASSWORD }}
+
+# --- 3. Give each image two tags and upload it: ---
+# <commit sha> = exactly this version (easy rollback), latest = newest version
+      - name: Tag and push images
+        env:
+          REGISTRY: ${{ secrets.REGISTRY_LOGIN_SERVER }}
+          TAG: ${{ github.sha }}
+        run: |
+          for image in backend frontend; do
+            docker tag $REGISTRY/$image:latest $REGISTRY/$image:$TAG
+            docker push $REGISTRY/$image:$TAG
+            docker push $REGISTRY/$image:latest
+          done
+
+# --- 4. log in to Azure itself (needed to update the Container Apps) ---
+      
+      - name: Log in to Azure
+        uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+# --- 5. tell each Container App to run the new image -> new version is live ---
+      
+      - name: Deploy to Azure Container Apps
+        env:
+          REGISTRY: ${{ secrets.REGISTRY_LOGIN_SERVER }}
+          TAG: ${{ github.sha }}
+        run: |
+          az extension add --name containerapp --upgrade --yes
+          az containerapp update --name $BACKEND_APP --resource-group $RESOURCE_GROUP \
+            --image $REGISTRY/backend:$TAG
+          az containerapp update --name $FRONTEND_APP --resource-group $RESOURCE_GROUP \
+            --image $REGISTRY/frontend:$TAG
