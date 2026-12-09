@@ -24,22 +24,37 @@ class IngestionTests(unittest.TestCase):
     def test_ingests_json_pages_and_preserves_source_information(self):
         body = "Här finns information om hur du hittar rätt i vården. " * 4
         pages = [
-            {"url": "https://www.1177.se/test-page/", "title": "Första sidan", "text": "## Information\n" + body},
-            {"url": "https://www.1177.se/another-page/", "title": "Andra sidan", "text": "## Information\n" + body},
+            {
+                "url": "https://www.1177.se/test-page/",
+                "title": "Första sidan",
+                "text": "## Information\n" + body,
+            },
+            {
+                "url": "https://www.1177.se/another-page/",
+                "title": "Andra sidan",
+                "text": "## Information\n" + body,
+            },
         ]
         with TemporaryDirectory() as folder:
             raw_path = Path(folder)
             for number, page in enumerate(pages):
-                (raw_path / f"{number}.json").write_text(json.dumps(page), encoding="utf-8")
+                (raw_path / f"{number}.json").write_text(
+                    json.dumps(page), encoding="utf-8"
+                )
             (raw_path / "ignored.txt").write_text("This is not JSON.", encoding="utf-8")
             table, _ = self.run_ingestion(raw_path)
 
         self.assertEqual(table.add.call_count, 2)
-        self.assertEqual(table.delete.call_args_list, [
-            call("doc_id = 'test-page'"),
-            call("doc_id = 'another-page'"),
-        ])
-        records = [record for batch in table.add.call_args_list for record in batch.args[0]]
+        self.assertEqual(
+            table.delete.call_args_list,
+            [
+                call("doc_id = 'test-page'"),
+                call("doc_id = 'another-page'"),
+            ],
+        )
+        records = [
+            record for batch in table.add.call_args_list for record in batch.args[0]
+        ]
         self.assertEqual(len(records), 2)
         for record, page in zip(records, pages):
             self.assertEqual(record["url"], page["url"])
