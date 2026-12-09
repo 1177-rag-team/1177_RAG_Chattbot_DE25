@@ -1,57 +1,60 @@
-# uv run streamlit run frontend/src/frontend/app.py
+# runs the app
+
 import streamlit as st
-from frontend import api_client as api
 
-HISTORY_TURNS = 6
-
-
-def init_session_states():
-    if "messages" not in st.session_state:
-        st.session_state.messages = []
-
-
-def add_message(role: str, content: str, **extra):
-    st.session_state.messages.append({"role": role, "content": content, **extra})
-
-
-def display_message(message: dict):
-    with st.chat_message(message["role"]):
-        st.markdown(message["content"])
-        for source in message.get("sources", []):
-            st.markdown(f":material/link: [{source}]({source})")
+from frontend.chat_logic import handle_submission, init_session_states
+from frontend.constants import (
+    APP_NAME,
+    CAPTION,
+    CHAT_HINT,
+    LOGO_PATH,
+    LOGO_WIDTH,
+    SUGGESTIONS,
+)
+from frontend.theme.styles import apply_colors
+from frontend.ui.chat import display_chat_messages
+from frontend.ui.sidebar import sidebar
 
 
-def display_chat_messages():
-    for message in st.session_state.messages:
-        display_message(message)
-
-
-def recent_history() -> list[dict]:
-    return [
-        {"role": m["role"], "content": m["content"]}
-        for m in st.session_state.messages[-HISTORY_TURNS:]
-        if not m.get("error")
-    ]
-
-
-def handle_question(question: str):
-    add_message("user", question)
-    try:
-        with st.spinner("Tänker..."):
-            answer = api.ask_chat(recent_history())
-        add_message("assistant", answer["answer"], sources=answer["sources"])
-    except api.BackendError as error:
-        add_message("assistant", f"Något gick fel: {error}", error=True)
-    st.rerun()
+def header():
+    logo_col, title_col = st.columns([1, 4], vertical_alignment="center")
+    with logo_col:
+        st.image(LOGO_PATH, width=LOGO_WIDTH)
+    with title_col:
+        st.title(APP_NAME)
+        st.caption(CAPTION)
 
 
 def layout():
-    st.title("VårdTolken")
+    apply_colors()
+    header()
+    sidebar()
     display_chat_messages()
-    if question := st.chat_input("Skriv din fråga"):
-        handle_question(question)
+
+    submission = st.chat_input(
+        CHAT_HINT,
+        accept_file=True,
+        file_type=["jpg", "jpeg", "png"],
+        accept_audio=True,
+        submit_mode="disable",
+        key="chat_input",
+    )
+
+    if not st.session_state.messages and not submission:
+        selected = st.pills(
+            "Exempel på frågor",
+            list(SUGGESTIONS),
+            label_visibility="collapsed",
+            key="suggestions",
+        )
+        if selected:
+            submission = SUGGESTIONS[selected]
+
+    if submission:
+        handle_submission(submission)
 
 
 if __name__ == "__main__":
+    st.set_page_config(page_title=APP_NAME, page_icon=str(LOGO_PATH))
     init_session_states()
     layout()
